@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cup & Bottle Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="hero">
+            <p class="eyebrow">YOLOv8 Object Detection</p>
+            <h1>Cup & Bottle Detector</h1>
+            <p class="subtitle">
+                Upload an image and the trained YOLO model will locate cups and
+                bottles using labeled bounding boxes.
+            </p>
+        </section>
+
+        <section class="card">
+            <form method="POST" enctype="multipart/form-data">
+                <label class="field-label" for="image">Choose an image</label>
+                <input
+                    id="image"
+                    name="image"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/*"
+                    required
+                >
+
+                <label class="field-label" for="confidence">
+                    Confidence threshold
+                </label>
+                <div class="range-row">
+                    <input
+                        id="confidence"
+                        name="confidence"
+                        type="range"
+                        min="0.05"
+                        max="0.95"
+                        value="{{ confidence }}"
+                        step="0.05"
+                        oninput="confidenceValue.textContent = this.value"
+                    >
+                    <span id="confidenceValue">{{ confidence }}</span>
+                </div>
+
+                <button type="submit">Detect Objects</button>
+            </form>
+
+            {% if error %}
+                <div class="message error">{{ error }}</div>
+            {% endif %}
+        </section>
+
+        {% if result_image %}
+        <section class="card result-card">
+            <div class="result-heading">
+                <div>
+                    <p class="eyebrow">Detection result</p>
+                    <h2>
+                        {% if total_detections == 0 %}
+                            No objects detected
+                        {% else %}
+                            {{ total_detections }} object{% if total_detections != 1 %}s{% endif %} detected
+                        {% endif %}
+                    </h2>
+                </div>
+
+                <div class="count-pills">
+                    <span>Bottles: {{ counts.get("Bottle", 0) }}</span>
+                    <span>Cups: {{ counts.get("Cup", 0) }}</span>
+                </div>
+            </div>
+
+            <img
+                class="result-image"
+                src="{{ url_for('output_file', filename=result_image) }}"
+                alt="YOLO object detection result"
+            >
+
+            <p class="note">
+                The model performs best when objects are clearly visible and
+                reasonably large in the image.
+            </p>
+        </section>
+        {% endif %}
+
+        <footer>
+            ZAKA Challenge 9 · Model Deployment with Flask and Docker
+        </footer>
+    </main>
+</body>
+</html>
